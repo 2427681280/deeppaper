@@ -1,0 +1,98 @@
+{
+  "name": "deeppaper",
+  "version": "1.0.18",
+  "private": true,
+  "description": "DeepPaper - intelligent clipboard and literature assistant",
+  "main": "dist-electron/main/index.js",
+  "author": "DeepPaper",
+  "license": "MIT",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"tsc -p tsconfig.main.json --watch --preserveWatchOutput\" \"wait-on http://127.0.0.1:5173 dist-electron/main/index.js && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electronmon .\"",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.main.json --noEmit",
+    "test:ai": "tsc -p tsconfig.main.json && node scripts/test-ai-retry.cjs",
+    "test:clipboard": "tsc -p tsconfig.main.json && electron scripts/test-clipboard-monitor.cjs",
+    "test:commands": "node scripts/test-command-library.cjs",
+    "test:database": "tsc -p tsconfig.main.json && cross-env ELECTRON_RUN_AS_NODE=1 electron scripts/test-favorite-retention.cjs",
+    "test:edge": "tsc -p tsconfig.main.json && node scripts/test-edge-trigger.cjs",
+    "test:memory": "node scripts/test-packaged-idle-memory.cjs",
+    "test:pdf": "tsc -p tsconfig.main.json && cross-env ELECTRON_RUN_AS_NODE=1 electron scripts/test-pdf-library.cjs",
+    "build": "rimraf dist dist-electron && tsc -p tsconfig.main.json && vite build",
+    "package": "npm run build && electron-builder",
+    "package:win": "npm run build && electron-builder --win",
+    "package:mac": "npm run build && electron-builder --mac",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "lucide-react": "^0.468.0",
+    "pdf-parse": "2.4.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.5",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12",
+    "electronmon": "^2.0.3",
+    "postcss": "^8.4.49",
+    "rimraf": "^6.0.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.deeppaper.app",
+    "productName": "DeepPaper",
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**",
+      "node_modules/@napi-rs/canvas/**",
+      "node_modules/@napi-rs/canvas-*/**",
+      "node_modules/pdf-parse/**",
+      "node_modules/pdfjs-dist/**"
+    ],
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "assets/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.productivity"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
